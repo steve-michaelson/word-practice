@@ -39,3 +39,11 @@ This is **not** the official tournament list. The NASPA Word List (NWL2023), use
 - The definitions were written for this project. They were not copied from a dictionary.
 
 SCRABBLE is a trademark of Hasbro in the US and Canada and of Mattel elsewhere. This project is not affiliated with either company or with NASPA.
+
+## License
+
+The code and definitions are available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You can use, change and share them for any noncommercial purpose.
+
+Required Notice: Copyright 2026 steve-michaelson (https://github.com/steve-michaelson/word-practice)
+
+The ENABLE word list is in the public domain, so these terms do not restrict it.
