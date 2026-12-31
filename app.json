@@ -17,6 +17,34 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "scheme": "wordpractice",
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "WordOfTheDay",
+              "displayName": "Word of the day",
+              "description": "A new word every day, with its definition.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widget/WordOfTheDay.tsx"
+              }
+            }
+          ]
+        }
+      ]
+    ]
   }
 }

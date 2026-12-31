@@ -1,4 +1,5 @@
-export type Entry = { w: string; d: string; h?: string };
+/** `d` is the definition, empty if there is none. `h` hides the word. `own` marks text not taken from Wiktionary. */
+export type Entry = { w: string; d: string; h?: string; own?: boolean };
 export type WordSet = { id: string; title: string; blurb: string; words: Entry[]; byLetter?: boolean };
 export type Face = 'word' | 'definition';
 export type GuessResult = 'found' | 'repeat' | 'wrong';
@@ -64,4 +65,71 @@ export function isComplete(text: string, answers: Set<string>): boolean {
 
 export const secondsLeft = (deadline: number, now: number) => Math.max(0, Math.ceil((deadline - now) / 1000));
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export const testKey = (setId: string, letter: string | null, minutes: number) => `${setId}:${letter ?? '*'}:${minutes}`;
+
+/** What a timed test asks for: a set, or the words that can be made from some letters. */
+export type Quiz = { setId: string; letter: string | null } | { letters: string; mode: AnagramMode };
+export const testKey = (quiz: Quiz, minutes: number) =>
+  'setId' in quiz ? `${quiz.setId}:${quiz.letter ?? '*'}:${minutes}` : `${quiz.mode}:${quiz.letters}:${minutes}`;
+
+export type AnagramMode = 'anagram' | 'subanagram' | 'pangram';
+export const ANAGRAM_MODES: { value: AnagramMode; label: string; help: string }[] = [
+  { value: 'anagram', label: 'Anagrams', help: 'Words with exactly the same letters. STARE gives TEARS and RATES.' },
+  { value: 'subanagram', label: 'Subanagrams', help: 'Words made from only some of the letters. STARE gives TEAR and RAT.' },
+  { value: 'pangram', label: 'Pangrams', help: 'Words that use every letter at least once. Letters can repeat, but no others can be added. STARE gives STARTER and ARREST. Every anagram counts too.' },
+];
+export const MIN_LETTERS = 2;
+export const MAX_LETTERS = 15;
+
+/** `lexicon[n]` holds every n-letter word, in alphabetical order. */
+export type Lexicon = (length: number) => string[];
+
+const bit = (word: string, i: number) => 1 << (word.charCodeAt(i) - 97);
+function mask(word: string): number {
+  let m = 0;
+  for (let i = 0; i < word.length; i++) m |= bit(word, i);
+  return m;
+}
+
+/** Words that can be made from `letters`, longest first and then alphabetical. The letters themselves are left out. */
+export function findWords(letters: string, mode: AnagramMode, lexicon: Lexicon): string[] {
+  const n = letters.length;
+  if (n < MIN_LETTERS || n > MAX_LETTERS) return [];
+  const target = mask(letters);
+  const have = new Array<number>(26).fill(0);
+  for (let i = 0; i < n; i++) have[letters.charCodeAt(i) - 97]++;
+  const fits = (word: string) => {
+    let ok = true;
+    let used = 0;
+    for (; used < word.length && ok; used++) ok = --have[word.charCodeAt(used) - 97] >= 0;
+    for (let i = 0; i < used; i++) have[word.charCodeAt(i) - 97]++;
+    return ok;
+  };
+  const [from, to] = mode === 'anagram' ? [n, n] : mode === 'subanagram' ? [n - 1, MIN_LETTERS] : [MAX_LETTERS, MIN_LETTERS];
+  const out: string[] = [];
+  for (let length = from; length >= to; length--) {
+    for (const word of lexicon(length)) {
+      if (word !== letters && (mode === 'pangram' ? mask(word) === target : fits(word))) out.push(word);
+    }
+  }
+  return out;
+}
+
+/** A random word of this length that has at least one answer, if one turns up in a reasonable number of tries. */
+export function randomWord(length: number, mode: AnagramMode, lexicon: Lexicon, random: () => number = Math.random): string {
+  const words = lexicon(length);
+  let word = '';
+  for (let tries = 0; tries < 60; tries++) {
+    word = words[Math.floor(random() * words.length)];
+    if (findWords(word, mode, lexicon).length) break;
+  }
+  return word;
+}
+
+/** Which word of the day belongs to this date. It changes at midnight, local time. */
+export function dailyIndex(date: Date, count: number): number {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  return ((day % count) + count) % count;
+}
+
+/** Finds the word in a link such as wordpractice://word/stare. */
+export const wordFromLink = (url: string | null | undefined) => url?.match(/^wordpractice:\/\/word\/([a-z]{2,15})$/)?.[1] ?? null;

@@ -5,7 +5,7 @@ import { startingWith, testKey, type Face } from '../logic.ts';
 import type { Props } from '../nav.ts';
 import { getSet, useStore } from '../store.tsx';
 import { useTheme } from '../theme.ts';
-import { Button, Choice, Panel } from '../ui.tsx';
+import { Button, Choice, Panel, Stepper } from '../ui.tsx';
 
 export function SetScreen({ navigation, route }: Props<'Set'>) {
   const { setId } = route.params;
@@ -18,12 +18,11 @@ export function SetScreen({ navigation, route }: Props<'Set'>) {
   const words = startingWith(set.words, letter);
   const unknown = words.filter((e) => !store.known.has(e.w)).length;
   const available = store.skipKnown ? unknown : words.length;
-  const best = store.best[testKey(setId, letter, store.minutes)];
+  const best = store.best[testKey({ setId, letter }, store.minutes)];
   useLayoutEffect(() => navigation.setOptions({ title: set.title }), [navigation, set]);
 
   const heading = { fontSize: 20, fontWeight: '700' as const, color: t.ink };
   const label = { fontSize: 15, color: t.soft };
-  const step = (by: number) => store.update({ minutes: Math.min(15, Math.max(1, store.minutes + by)) });
 
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, paddingBottom: bottom + 24, gap: 16, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
@@ -64,13 +63,9 @@ export function SetScreen({ navigation, route }: Props<'Set'>) {
         <Text style={{ fontSize: 16, lineHeight: 22, color: t.ink }}>
           How many of the {words.length.toLocaleString('en-US')} {letter ? `words starting with ${letter.toUpperCase()}` : 'words'} can you name?
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Button kind="plain" label="−" onPress={() => step(-1)} disabled={store.minutes <= 1} style={{ width: 56 }} />
-          <Text accessibilityLiveRegion="polite" style={{ fontSize: 20, fontWeight: '700', color: t.ink }}>{store.minutes} {store.minutes === 1 ? 'minute' : 'minutes'}</Text>
-          <Button kind="plain" label="+" onPress={() => step(1)} disabled={store.minutes >= 15} style={{ width: 56 }} />
-        </View>
+        <Stepper value={store.minutes} min={1} max={15} label={`${store.minutes} ${store.minutes === 1 ? 'minute' : 'minutes'}`} onChange={(minutes) => store.update({ minutes })} />
         {best !== undefined && <Text style={label}>Your best at this length: {best} of {words.length}</Text>}
-        <Button label="Start test" onPress={() => navigation.navigate('Test', { setId, letter, minutes: store.minutes })} />
+        <Button label="Start test" onPress={() => navigation.navigate('Test', { quiz: { setId, letter }, minutes: store.minutes })} />
       </Panel>
 
       <Button kind="plain" label="See the word list" onPress={() => navigation.navigate('List', { setId, letter })} />

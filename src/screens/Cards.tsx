@@ -5,7 +5,7 @@ import { makeDeck, shuffle, startingWith, type Entry } from '../logic.ts';
 import type { Props } from '../nav.ts';
 import { getSet, useStore } from '../store.tsx';
 import { useTheme } from '../theme.ts';
-import { Bar, Button, EntryRow, Tiles } from '../ui.tsx';
+import { Bar, Button, EntryRow, Tiles, WiktionaryLink } from '../ui.tsx';
 
 export function Cards({ navigation, route }: Props<'Cards'>) {
   const { setId, letter, only } = route.params;
@@ -58,8 +58,10 @@ export function Cards({ navigation, route }: Props<'Cards'>) {
         {wordFirst ? word : definition(card.h ?? card.d)}
         {flipped && (wordFirst ? definition(card.d) : word)}
         {flipped && !wordFirst && card.h && <Text style={{ fontSize: 16, textAlign: 'center', color: t.soft }}>{card.d.split(':')[0]}</Text>}
+        {flipped && !card.own && <View style={{ position: 'absolute', bottom: 12 }}><WiktionaryLink word={card.w} /></View>}
         {!flipped && <Text style={{ position: 'absolute', bottom: 20, fontSize: 15, color: t.soft }}>Tap to see the {wordFirst ? 'definition' : 'word'}</Text>}
       </Pressable>
+      {(wordFirst || flipped) && <Button kind="plain" label={`Find anagrams of ${card.w.toUpperCase()}`} onPress={() => navigation.navigate('Anagrams', { word: card.w })} />}
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Button kind="bad" label="Still learning" onPress={() => answer(false)} style={{ flex: 1 }} />
         <Button label="Know it" onPress={() => answer(true)} style={{ flex: 1 }} />
