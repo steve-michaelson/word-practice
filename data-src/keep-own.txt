@@ -1,11 +1,13 @@
 act
 aft
+ain
 air
 ale
 all
 an
 and
 any
+apo
 app
 are
 ark
@@ -36,11 +38,13 @@ em
 en
 es
 ess
+fah
 fee
 for
 gal
 gas
 gin
+gox
 gut
 guy
 gym
@@ -50,6 +54,7 @@ hep
 her
 him
 his
+hom
 how
 huh
 hup
@@ -76,6 +81,7 @@ no
 nor
 not
 now
+nug
 oe
 of
 off
@@ -88,8 +94,10 @@ ooh
 op
 or
 os
+ose
 our
 out
+oxo
 oxy
 pad
 pax

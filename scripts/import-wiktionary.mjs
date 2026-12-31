@@ -1,5 +1,6 @@
 // Picks one short definition per word from an Open Dictionary (Wiktionary) download.
 //   node scripts/import-wiktionary.mjs <folder with aa.json, ab.json, ...>
+// The folder can also hold kaikki.json, from extract-kaikki.py.
 // Writes data-src/wiktionary.txt.gz. Lines are word|definition or word|=KIND base (see src/definitions.ts).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +10,7 @@ const src = (f) => readFileSync(new URL(`data-src/${f}.txt`, root), 'utf8').trim
 const dir = process.argv[2];
 const dict = new Map();
 for (const f of readdirSync(dir)) {
-  if (!/^[a-z]{2}\.json$/.test(f)) continue;
+  if (!/^([a-z]{2}|kaikki)\.json$/.test(f)) continue;
   for (const [w, e] of Object.entries(JSON.parse(readFileSync(join(dir, f), 'utf8')))) dict.set(w, e);
 }
 // The app's own short definitions say which meaning is the playable one.
@@ -58,7 +59,8 @@ function senses(w) {
 }
 const encode = (w, text) => {
   for (const [re, kind] of FORMS) {
-    const m = text.match(re);
+    // "(UK) plural of x (“gloss”)" is still just a plural. Spelling notes keep their gloss, which is often the only meaning.
+    const m = (kind === 'a' ? text : text.replace(/^\([^)]*\) /, '').replace(/ \([^)]*\)$/, '')).match(re);
     if (m && m[1].toLowerCase() !== w) return `=${kind} ${m[1].toLowerCase()}`;
   }
   return text;

@@ -26,7 +26,7 @@ Expo Go runs everything except the widget. The widget needs an installed build. 
 | `npm test` | Tests the sets, decks, guesses and timer |
 | `npm run typecheck` | Checks types |
 | `npm run data` | Rebuilds `src/data/` from `data-src/`, and fails if a word in a set has no definition |
-| `node scripts/import-wiktionary.mjs <folder>` | Rebuilds `data-src/wiktionary.txt.gz` from the `api` files of Open Dictionary, all in one folder |
+| `node scripts/import-wiktionary.mjs <folder>` | Rebuilds `data-src/wiktionary.txt.gz` from the `api` files of Open Dictionary, all in one folder. Run `scripts/extract-kaikki.py` first to add the words those files lack |
 | `npm run preview` | Builds the whole app as one web page, `dist/preview.html` |
 
 ## Change the words
@@ -47,7 +47,7 @@ This is **not** the official tournament list. The NASPA Word List (NWL2023), use
 
 ## Where the definitions come from
 
-Most definitions come from [Wiktionary](https://en.wiktionary.org/), written by its contributors, by way of [Open Dictionary](https://github.com/mhollingshead/open-dictionary). One meaning was picked for each word, and long ones were shortened. About 94% of the 168,564 words have a definition. The app links each one to its Wiktionary page. Where Wiktionary had no good match for a short word, the definition was written for this project.
+Most definitions come from [Wiktionary](https://en.wiktionary.org/), written by its contributors, by way of [Open Dictionary](https://github.com/mhollingshead/open-dictionary) and, for words it lacks, [Wiktextract](https://kaikki.org/dictionary/English/). One meaning was picked for each word, and long ones were shortened. About 98.6% of the 168,564 words have a definition. The app links each one to its Wiktionary page. Where Wiktionary had no good match for a short word, the definition was written for this project.
 
 SCRABBLE is a trademark of Hasbro in the US and Canada and of Mattel elsewhere. This project is not affiliated with either company or with NASPA.
 

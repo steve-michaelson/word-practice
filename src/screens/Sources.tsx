@@ -16,7 +16,7 @@ export function Sources() {
   return (
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, paddingBottom: bottom + 24, gap: 24, width: '100%', maxWidth: 640, alignSelf: 'center' }}>
       {section('Definitions', <>
-        Most definitions come from {link('Wiktionary', 'https://en.wiktionary.org/')}, by its contributors, by way of {link('Open Dictionary', 'https://github.com/mhollingshead/open-dictionary')}. They are used under the {link('Creative Commons Attribution-ShareAlike 4.0 license', 'https://creativecommons.org/licenses/by-sa/4.0/')}. One meaning was picked for each word, and long ones were shortened. Open a word’s Wiktionary page to see its full entry and authors.{'\n\n'}
+        Most definitions come from {link('Wiktionary', 'https://en.wiktionary.org/')}, by its contributors, by way of {link('Open Dictionary', 'https://github.com/mhollingshead/open-dictionary')} and {link('Wiktextract', 'https://kaikki.org/dictionary/English/')}. They are used under the {link('Creative Commons Attribution-ShareAlike 4.0 license', 'https://creativecommons.org/licenses/by-sa/4.0/')}. One meaning was picked for each word, and long ones were shortened. Open a word’s Wiktionary page to see its full entry and authors.{'\n\n'}
         Where Wiktionary had no good match for a short word, the definition was written for this app.
       </>)}
       {section('Words', <>
